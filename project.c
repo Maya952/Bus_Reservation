@@ -1,13 +1,13 @@
 #define _CRT_SECURE_NO_WARNINGS
-#include <stdio.h>                // gives us printf and scanf
+#include <stdio.h>                
 #include<string.h>
-struct bus {                      // the empty bus form
+struct bus {                      
     int bus_no;
     char destination[50];
     int time;
     int seats[5][4];
-    char line[10][50];   // room for 10 names
-    int waiting;         // how many are waiting now
+    char line[10][50];   
+    int waiting;         
 };
 struct Booking {
     int id;
@@ -16,9 +16,9 @@ struct Booking {
     int seatNumber;
 };
 
-struct Booking tickets[60];   // the notebook: 3 buses x 20 seats
-int ticketCount = 0;          // how many tickets we have
-int nextID = 1;               // number for the next ticket
+struct Booking tickets[60];  
+int ticketCount = 0;         
+int nextID = 1;             
 
 void addTicket(int busNumber, int seat)
 {
@@ -32,7 +32,7 @@ void addTicket(int busNumber, int seat)
     nextID++;
     ticketCount++;
 }
-void showSeats(struct bus b)          // a function: one named job
+void showSeats(struct bus b)         
 {
     printf("\nBus %d to %s at %d:00\n", b.bus_no, b.destination, b.time);
     for (int i = 0; i < 5; i++)
@@ -52,23 +52,23 @@ void joinQueue(struct bus buses[], int k)
 }
 void serveQueue(struct bus buses[], int k, int seat)
 {
-    if (buses[k].waiting == 0) return;          // nobody waiting
+    if (buses[k].waiting == 0) return;         
 
     int now;
     printf("Current hour (0-23)? ");
     scanf("%d", &now);
     if (buses[k].time - now < 3) { printf("Too late, seat stays free\n"); return; }
 
-    tickets[ticketCount].id = nextID;                      // write her ticket
-    strcpy(tickets[ticketCount].name, buses[k].line[0]);   // FIRST in line
+    tickets[ticketCount].id = nextID;                      
+    strcpy(tickets[ticketCount].name, buses[k].line[0]);   
     tickets[ticketCount].bus_no = buses[k].bus_no;
     tickets[ticketCount].seatNumber = seat;
     printf("%s got seat %d, Ticket ID %d\n", buses[k].line[0], seat, nextID);
     nextID++;
     ticketCount++;
-    buses[k].seats[(seat - 1) / 4][(seat - 1) % 4] = 1;    // taken again
+    buses[k].seats[(seat - 1) / 4][(seat - 1) % 4] = 1;   
 
-    for (int j = 0; j < buses[k].waiting - 1; j++)         // all step forward
+    for (int j = 0; j < buses[k].waiting - 1; j++)        
         strcpy(buses[k].line[j], buses[k].line[j + 1]);
     buses[k].waiting--;
 }
@@ -78,17 +78,17 @@ void bookTicket(struct bus buses[])
     printf("Which bus number? ");
     scanf("%d", &number);
 
-    for (int k = 0; k < 3; k++)                 // look at each bus
-        if (buses[k].bus_no == number)          // is this the one?
+    for (int k = 0; k < 3; k++)                 
+        if (buses[k].bus_no == number)          
         {
-            for (int i = 0; i < 5; i++)         // each row
-                for (int j = 0; j < 4; j++)     // each seat
-                    if (buses[k].seats[i][j] == 0)   // free?
+            for (int i = 0; i < 5; i++)         
+                for (int j = 0; j < 4; j++)     
+                    if (buses[k].seats[i][j] == 0)   
                     {
-                        buses[k].seats[i][j] = 1;    // take it
+                        buses[k].seats[i][j] = 1;    
                         printf("Booked seat %d\n", i * 4 + j + 1);
                         addTicket(number, i * 4 + j + 1);
-                        return;                      // done, leave
+                        return;                      
                     }
             joinQueue(buses, k);
             return;
@@ -101,12 +101,12 @@ void searchTicket()
     printf("Ticket ID? ");
     scanf("%d", &id);
 
-    for (int i = 0; i < ticketCount; i++)     // line by line
-        if (tickets[i].id == id)             // is this the one?
+    for (int i = 0; i < ticketCount; i++)    
+        if (tickets[i].id == id)            
         {
             printf("%s, bus %d, seat %d\n", tickets[i].name,
                 tickets[i].bus_no, tickets[i].seatNumber);
-            return;                           // found, stop
+            return;                           
         }
     printf("Not found\n");
 }
@@ -120,7 +120,7 @@ void cancelTicket(struct bus buses[])
         if (tickets[i].id == id)
         {
             int s = tickets[i].seatNumber - 1;
-            int number = tickets[i].bus_no;       // remember the bus
+            int number = tickets[i].bus_no;       
 
             for (int j = i; j < ticketCount - 1; j++)
                 tickets[j] = tickets[j + 1];
@@ -130,8 +130,8 @@ void cancelTicket(struct bus buses[])
             for (int k = 0; k < 3; k++)
                 if (buses[k].bus_no == number)
                 {
-                    buses[k].seats[s / 4][s % 4] = 0;   // free the seat
-                    serveQueue(buses, k, s + 1);        // ask the line
+                    buses[k].seats[s / 4][s % 4] = 0;  
+                    serveQueue(buses, k, s + 1);        
                 }
             return;
         }
@@ -143,7 +143,7 @@ void sortTickets()
         for (int j = 0; j < ticketCount - 1 - i; j++)
             if (tickets[j].bus_no > tickets[j + 1].bus_no)  
             {
-                struct Booking temp = tickets[j];                    // swap them
+                struct Booking temp = tickets[j];                  
                 tickets[j] = tickets[j + 1];
                 tickets[j + 1] = temp;
             }
@@ -206,9 +206,9 @@ void searchQueue(struct bus buses[])
     printf("Name? ");
     scanf("%s", name);
 
-    for (int k = 0; k < 3; k++)                        // each bus
-        for (int j = 0; j < buses[k].waiting; j++)     // each person in line
-            if (strcmp(buses[k].line[j], name) == 0)   // same word?
+    for (int k = 0; k < 3; k++)                       
+        for (int j = 0; j < buses[k].waiting; j++)     
+            if (strcmp(buses[k].line[j], name) == 0)   
             {
                 printf("%s is number %d for bus %d\n", name, j + 1, buses[k].bus_no);
                 return;
